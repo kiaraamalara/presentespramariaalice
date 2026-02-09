@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escolha de Presentes para Maria Alice 🎀</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffeef8 0%, #ffe6f2 100%);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ff99cc 0%, #ff66b2 100%);
+      padding: 40px 20px;
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 102, 178, 0.3);
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    header p {
+      font-size: 1.1em;
+      opacity: 0.95;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .nome-section {
+      background: white;
+      padding: 40px;
+      margin: 40px auto;
+      max-width: 500px;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .nome-section h2 {
+      color: #ff66b2;
+      margin-bottom: 20px;
+      font-size: 1.8em;
+    }
+
+    .nome-section input {
+      width: 100%;
+      padding: 15px;
+      border: 3px solid #ff99cc;
+      border-radius: 12px;
+      font-size: 16px;
+      margin-bottom: 20px;
+      transition: border-color 0.3s;
+    }
+
+    .nome-section input:focus {
+      outline: none;
+      border-color: #ff66b2;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #ff66b2 0%, #ff3385 100%);
+      border: none;
+      padding: 15px 40px;
+      color: white;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(255, 102, 178, 0.3);
+      transition: all 0.3s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 102, 178, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #ff66b2;
+      font-size: 1.5em;
+    }
+
+    .spinner {
+      border: 4px solid #ffe6f2;
+      border-top: 4px solid #ff66b2;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .produtos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      padding: 20px 0;
+    }
+
+    .produto-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .produto-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #ff99cc, #ff66b2);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .produto-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 28px rgba(255, 102, 178, 0.2);
+    }
+
+    .produto-card:hover::before {
+      opacity: 1;
+    }
+
+    .produto-card.escolhido {
+      border: 3px solid #ff66b2;
+      background: linear-gradient(135deg, #fff 0%, #ffe6f2 100%);
+    }
+
+    .produto-card.esgotado {
+      opacity: 0.6;
+      background: #f5f5f5;
+    }
+
+    .produto-icon {
+      font-size: 3em;
+      margin-bottom: 15px;
+    }
+
+    .produto-titulo {
+      color: #ff66b2;
+      font-size: 1.5em;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .produto-contador {
+      color: #666;
+      margin: 15px 0;
+      font-size: 0.95em;
+    }
+
+    .produto-status {
+      margin: 10px 0;
+      font-weight: bold;
+      font-size: 0.9em;
+    }
+
+    .status-escolhido {
+      color: #ff66b2;
+    }
+
+    .status-disponivel {
+      color: #4CAF50;
+    }
+
+    .status-esgotado {
+      color: #999;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff99cc, #ff66b2);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    footer {
+      background: linear-gradient(135deg, #ff99cc 0%, #ff66b2 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      box-shadow: 0 -4px 12px rgba(255, 102, 178, 0.3);
+    }
+
+    .usuario-info {
+      background: white;
+      padding: 15px 30px;
+      margin: 20px auto;
+      max-width: 600px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .usuario-nome {
+      color: #ff66b2;
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+
+    .btn-small {
+      padding: 8px 20px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.8em;
+      }
+
+      .produtos-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nome-section {
+        margin: 20px;
+        padding: 30px 20px;
+      }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      animation: modalSlide 0.3s ease;
+    }
+
+    @keyframes modalSlide {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-icon {
+      font-size: 4em;
+      margin-bottom: 20px;
+    }
+
+    .modal-titulo {
+      color: #ff66b2;
+      font-size: 1.5em;
+      margin-bottom: 15px;
+    }
+
+    .modal-texto {
+      color: #666;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎀 Presentes para Maria Alice 🎀</h1>
+    <p>Cada presente pode ser escolhido por até 5 pessoas</p>
+  </header>
+
+  <!-- Seção de Nome -->
+  <div id="nomeSection" class="nome-section">
+    <h2>✨ Bem-vindo! ✨</h2>
+    <p style="color: #666; margin-bottom: 25px;">Digite seu nome para começar a escolher os presentes</p>
+    <input type="text" id="nomeInput" placeholder="Seu nome completo" maxlength="50" />
+    <button class="btn" onclick="iniciar()">Começar</button>
+  </div>
+
+  <!-- Loading -->
+  <div id="loadingSection" style="display: none;">
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Carregando presentes...</p>
+    </div>
+  </div>
+
+  <!-- Info do Usuário -->
+  <div id="usuarioInfo" class="usuario-info" style="display: none;">
+    <div>
+      <span style="color: #666;">Olá, </span>
+      <span class="usuario-nome" id="nomeUsuario"></span>
+    </div>
+    <button class="btn btn-small" onclick="trocarUsuario()">Trocar</button>
+  </div>
+
+  <!-- Produtos -->
+  <div class="container">
+    <div id="produtosGrid" class="produtos-grid" style="display: none;"></div>
+  </div>
+
+  <footer>
+    <p>💝 Com carinho para Maria Alice 💝</p>
+  </footer>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-icon" id="modalIcon"></div>
+      <div class="modal-titulo" id="modalTitulo"></div>
+      <div class="modal-texto" id="modalTexto"></div>
+      <button class="btn" onclick="fecharModal()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const LIMITE = 5;
+    let usuarioAtual = '';
+
+    const presentes = [
+      { id: 'perfume', nome: 'Perfume', icon: '🌸' },
+      { id: 'roupas', nome: 'Roupas', icon: '👗' },
+      { id: 'skincare', nome: 'Produtos de Skincare', icon: '✨' },
+      { id: 'cabelo', nome: 'Produto de Cabelo', icon: '💇‍♀️' },
+      { id: 'bodysplash', nome: 'Body Splash', icon: '💐' },
+      { id: 'maquiagem', nome: 'Maquiagem', icon: '💄' },
+      { id: 'livro', nome: 'Livro', icon: '📚' }
+    ];
+
+    function iniciar() {
+      const nome = document.getElementById('nomeInput').value.trim();
+      
+      if (!nome) {
+        mostrarModal('❌', 'Atenção', 'Por favor, digite seu nome para continuar!');
+        return;
+      }
+
+      usuarioAtual = nome;
+      document.getElementById('nomeSection').style.display = 'none';
+      document.getElementById('loadingSection').style.display = 'block';
+      
+      setTimeout(() => {
+        carregarPagina();
+      }, 800);
+    }
+
+    function carregarPagina() {
+      document.getElementById('loadingSection').style.display = 'none';
+      document.getElementById('usuarioInfo').style.display = 'flex';
+      document.getElementById('nomeUsuario').textContent = usuarioAtual;
+      document.getElementById('produtosGrid').style.display = 'grid';
+      
+      renderizarProdutos();
+      atualizarTodos();
+      
+      // Atualizar a cada 2 segundos
+      setInterval(atualizarTodos, 2000);
+    }
+
+    function renderizarProdutos() {
+      const grid = document.getElementById('produtosGrid');
+      grid.innerHTML = '';
+
+      presentes.forEach(presente => {
+        const card = document.createElement('div');
+        card.className = 'produto-card';
+        card.id = `card-${presente.id}`;
+        
+        card.innerHTML = `
+          <div class="produto-icon">${presente.icon}</div>
+          <div class="produto-titulo">${presente.nome}</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-${presente.id}" style="width: 0%"></div>
+          </div>
+          <div class="produto-contador" id="contador-${presente.id}">0 de 5 pessoas</div>
+          <div class="produto-status" id="status-${presente.id}"></div>
+          <button class="btn" id="btn-${presente.id}" onclick="escolher('${presente.id}')">
+            Escolher
+          </button>
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+
+    async function atualizarTodos() {
+      for (const presente of presentes) {
+        await atualizarPresente(presente.id);
+      }
+    }
+
+    async function atualizarPresente(id) {
+      try {
+        const resultado = await window.storage.get(`presente-${id}`, true);
+        const dados = resultado ? JSON.parse(resultado.value) : { pessoas: [], contagem: 0 };
+        
+        const card = document.getElementById(`card-${id}`);
+        const contador = document.getElementById(`contador-${id}`);
+        const status = document.getElementById(`status-${id}`);
+        const btn = document.getElementById(`btn-${id}`);
+        const progress = document.getElementById(`progress-${id}`);
+        
+        // Atualizar contador e barra
+        contador.textContent = `${dados.contagem} de 5 pessoas`;
+        progress.style.width = `${(dados.contagem / LIMITE) * 100}%`;
+        
+        // Verificar status
+        const jaEscolheu = dados.pessoas.includes(usuarioAtual);
+        const esgotado = dados.contagem >= LIMITE;
+        
+        if (jaEscolheu) {
+          card.className = 'produto-card escolhido';
+          status.className = 'produto-status status-escolhido';
+          status.textContent = '✓ Você já escolheu este presente';
+          btn.disabled = true;
+          btn.textContent = 'Escolhido';
+        } else if (esgotado) {
+          card.className = 'produto-card esgotado';
+          status.className = 'produto-status status-esgotado';
+          status.textContent = '✗ Limite atingido';
+          btn.disabled = true;
+          btn.textContent = 'Esgotado';
+        } else {
+          card.className = 'produto-card';
+          status.className = 'produto-status status-disponivel';
+          status.textContent = `✓ ${LIMITE - dados.contagem} vagas disponíveis`;
+          btn.disabled = false;
+          btn.textContent = 'Escolher';
+        }
+        
+      } catch (error) {
+        // Primeira vez - produto sem escolhas
+        console.log(`Presente ${id} ainda não foi escolhido`);
+      }
+    }
+
+    async function escolher(id) {
+      const btn = document.getElementById(`btn-${id}`);
+      btn.disabled = true;
+      btn.textContent = 'Processando...';
+      
+      try {
+        let dados = { pessoas: [], contagem: 0 };
+        
+        try {
+          const resultado = await window.storage.get(`presente-${id}`, true);
+          if (resultado) {
+            dados = JSON.parse(resultado.value);
+          }
+        } catch (e) {
+          // Primeira escolha
+        }
+        
+        // Verificações
+        if (dados.pessoas.includes(usuarioAtual)) {
+          mostrarModal('⚠️', 'Ops!', 'Você já escolheu este presente anteriormente.');
+          await atualizarPresente(id);
+          return;
+        }
+        
+        if (dados.contagem >= LIMITE) {
+          mostrarModal('😔', 'Esgotado', 'Este presente já atingiu o limite de 5 pessoas.');
+          await atualizarPresente(id);
+          return;
+        }
+        
+        // Adicionar escolha
+        dados.pessoas.push(usuarioAtual);
+        dados.contagem = dados.pessoas.length;
+        
+        await window.storage.set(`presente-${id}`, JSON.stringify(dados), true);
+        
+        const presente = presentes.find(p => p.id === id);
+        mostrarModal(
+          '🎉', 
+          'Sucesso!', 
+          `Você escolheu <strong>${presente.nome}</strong> para Maria Alice!<br><br>Sua escolha foi registrada com sucesso.`
+        );
+        
+        await atualizarPresente(id);
+        
+      } catch (error) {
+        console.error('Erro:', error);
+        mostrarModal('❌', 'Erro', 'Não foi possível registrar sua escolha. Tente novamente.');
+        await atualizarPresente(id);
+      }
+    }
+
+    function trocarUsuario() {
+      if (confirm('Tem certeza que deseja trocar de usuário?')) {
+        location.reload();
+      }
+    }
+
+    function mostrarModal(icon, titulo, texto) {
+      document.getElementById('modalIcon').textContent = icon;
+      document.getElementById('modalTitulo').textContent = titulo;
+      document.getElementById('modalTexto').innerHTML = texto;
+      document.getElementById('modal').classList.add('show');
+    }
+
+    function fecharModal() {
+      document.getElementById('modal').classList.remove('show');
+    }
+
+    // Fechar modal ao clicar fora
+    document.getElementById('modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        fecharModal();
+      }
+    });
+
+    // Enter no input de nome
+    document.getElementById('nomeInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        iniciar();
+      }
+    });
+  </script>
+
+</body>
+</html>
